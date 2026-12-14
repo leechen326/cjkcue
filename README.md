@@ -26,13 +26,11 @@ language instead of one English rule set.
 
 ## Install
 
-Not yet published to PyPI. From a checkout:
-
 ```bash
-pip install .
+pip install cjkcue
 ```
 
-Once published, `pip install cjkcue` will work the same way.
+From a checkout (for development): `pip install .`
 
 ## Quick start (CLI)
 

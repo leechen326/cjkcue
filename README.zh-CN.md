@@ -22,13 +22,11 @@ cjkcue 用 `unicodedata.east_asian_width` 计算宽度，并为每种语言提�
 
 ## 安装
 
-尚未发布到 PyPI。在源码目录下：
-
 ```bash
-pip install .
+pip install cjkcue
 ```
 
-发布后可用 `pip install cjkcue`。
+源码安装（开发用）：在源码目录下 `pip install .`。
 
 ## 快速上手（CLI）
 

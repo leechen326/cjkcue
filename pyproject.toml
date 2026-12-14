@@ -20,6 +20,10 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/leechen326/cjkcue"
+Repository = "https://github.com/leechen326/cjkcue"
+
 [project.scripts]
 cjkcue = "cjkcue.cli:main"
 

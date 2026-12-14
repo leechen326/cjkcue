@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1
+
+- Accept bare-list Whisper JSON (list of segments or flat word list).
+- Fix threshold false positives: a gap/duration exactly at the limit
+  (0.08s / 0.8s) is no longer flagged due to float rounding.
+- Korean break quality: avoid stranding case particles, connective
+  endings and modifiers at cue/line ends, and avoid splitting a
+  connective form from its auxiliary verb (벌어지고 있는).
+- Line-wrap overflow is penalized more heavily (no 37>36 lines when a
+  compliant wrap exists).
+
 ## 0.1.0
 
 - Initial release.

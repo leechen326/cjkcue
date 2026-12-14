@@ -50,12 +50,23 @@ def _segment_words(seg: dict) -> list[Word]:
     return out
 
 
-def parse_whisper(data: dict) -> list[Word]:
-    """Parse Whisper verbose JSON or WhisperX JSON into timed words."""
+def parse_whisper(data: dict | list) -> list[Word]:
+    """Parse Whisper verbose JSON or WhisperX JSON into timed words.
+
+    Also accepts a bare list: either a list of segment dicts (each with
+    ``text``/``start``/``end`` and optional ``words``) or a flat list of
+    word dicts, as produced by some Whisper wrappers.
+    """
     words: list[Word] = []
-    segments = data.get("segments")
-    if segments is None and "words" in data:
-        segments = [{"words": data["words"], "text": data.get("text", "")}]
+    if isinstance(data, list):
+        if data and all(isinstance(item, dict) and "word" in item for item in data):
+            segments = [{"words": data}]
+        else:
+            segments = [item for item in data if isinstance(item, dict)]
+    else:
+        segments = data.get("segments")
+        if segments is None and "words" in data:
+            segments = [{"words": data["words"], "text": data.get("text", "")}]
     for seg in segments or []:
         words.extend(_segment_words(seg))
     words.sort(key=lambda w: (w.start, w.end))

@@ -13,6 +13,44 @@ OPENING = set("「『（(【《“‘")
 _NO_SPACE_BEFORE = SENTENCE_END | CLAUSE_END | CLOSING | set(".%)")
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3\uf900-\ufaff]")
 
+# Korean endings that should not be stranded at a cue/line end: case
+# particles and connective verb endings expect a following word.
+_KO_PARTICLE_ENDINGS = (
+    "에서", "에게", "한테", "으로", "까지", "부터", "처럼", "보다",
+    "에", "로", "를", "을", "이", "가", "은", "는", "의", "와", "과",
+    "도", "만", "랑",
+)
+_KO_CONNECTIVE_ENDINGS = (
+    "으면서", "면서", "아서", "어서", "니까", "지만", "는데", "은데",
+    "도록", "려고", "고", "며", "면", "서",
+)
+# Adverbs/determiners that modify the next word; stranding them at a
+# break reads badly (e.g. "너는 아까 / 같은 실수").
+_KO_MODIFIERS = {"아까", "지금", "너무", "정말", "진짜", "아주", "매우", "같은", "다른", "모든", "어떤", "무슨"}
+# Auxiliary verbs that belong with the preceding connective form
+# (e.g. "벌어지고 / 있는" should stay together).
+_KO_AUXILIARY_STARTS = ("있는", "있어", "있다", "없는", "없어", "없다", "하는", "해요", "했다", "되는", "돼요", "됐다", "주는", "주세", "보는", "봐요")
+
+
+def _ko_break_penalty(last: str, nxt: str = "") -> float:
+    """Penalty for breaking after ``last`` (before ``nxt``) in Korean."""
+    token = last.strip().rstrip("".join(CLAUSE_END))
+    if not token or token[-1] in SENTENCE_END:
+        return 0.0
+    penalty = 0.0
+    if token in _KO_MODIFIERS:
+        penalty += 25.0
+    if any(token.endswith(e) and len(token) > len(e) for e in _KO_PARTICLE_ENDINGS):
+        penalty += 25.0
+    if any(token.endswith(e) and len(token) > len(e) for e in _KO_CONNECTIVE_ENDINGS):
+        penalty += 20.0
+    # Latin name/number + comma stranded before a Korean noun (B1A4,).
+    if re.fullmatch(r"[A-Za-z0-9]+,", last.strip()):
+        penalty += 20.0
+    if nxt and any(nxt.strip().startswith(a) for a in _KO_AUXILIARY_STARTS):
+        penalty += 25.0
+    return penalty
+
 
 def _is_cjk(text: str) -> bool:
     return bool(_CJK_RE.search(text))
@@ -88,7 +126,7 @@ def wrap_lines(text: str, profile: Profile) -> list[str]:
         if lines_left == 1:
             line = "".join(units[i:]).strip()
             over = max(0, text_width(line) - profile.max_line_width)
-            return over * 100.0, [line]
+            return over * 1000.0, [line]
         key = (i, lines_left)
         if key in best:
             return best[key]
@@ -103,7 +141,13 @@ def wrap_lines(text: str, profile: Profile) -> list[str]:
             balance = abs(width - text_width(text) * 0.55) if lines_left == 2 else 0
             # Prefer breaking after punctuation over mid-phrase breaks.
             punct_bonus = -8.0 if line and line[-1] in (SENTENCE_END | CLAUSE_END) else 0.0
-            cost = over * 100.0 + balance * 0.5 + punct_bonus + rest_cost
+            ko_penalty = 0.0
+            if profile.lang == "ko" and line:
+                last_word = line.split()[-1] if line.split() else ""
+                rest_text = "".join(units[j + 1 :]).strip()
+                next_word = rest_text.split()[0] if rest_text.split() else ""
+                ko_penalty = _ko_break_penalty(last_word, next_word)
+            cost = over * 1000.0 + balance * 0.5 + punct_bonus + ko_penalty + rest_cost
             if cost < result[0]:
                 result = (cost, [line] + rest)
             if width > profile.max_line_width * 1.5:
@@ -165,6 +209,10 @@ def _segment_cost(words: list[Word], i: int, j: int, profile: Profile) -> float:
             cost += 6.0
     if first and first[0] in _NO_SPACE_BEFORE:
         cost += 50.0
+    # Korean: do not strand particles/connectives/modifiers at cue end,
+    # and do not split a connective form from its auxiliary verb.
+    if profile.lang == "ko" and j < len(words):
+        cost += _ko_break_penalty(last, words[j].text)
     return cost
 
 

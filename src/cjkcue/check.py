@@ -32,9 +32,9 @@ def check(cues: list[Cue], profile: Profile | str = "zh") -> list[Issue]:
             continue
         if cue.end <= cue.start:
             add("invalid_duration", f"end {cue.end:.2f} <= start {cue.start:.2f}", "error")
-        elif cue.duration < profile.min_duration:
+        elif round(cue.duration, 3) < profile.min_duration:
             add("too_short", f"duration {cue.duration:.2f}s < {profile.min_duration}s")
-        elif cue.duration > profile.max_duration:
+        elif round(cue.duration, 3) > profile.max_duration:
             add("too_long", f"duration {cue.duration:.2f}s > {profile.max_duration}s")
         if cue.duration > 0 and cue.cps > profile.max_cps:
             add(
@@ -53,7 +53,7 @@ def check(cues: list[Cue], profile: Profile | str = "zh") -> list[Issue]:
             gap = cues[idx + 1].start - cue.end
             if gap < 0:
                 add("overlap", f"overlaps next cue by {-gap:.2f}s", "error")
-            elif gap < profile.min_gap:
+            elif round(gap, 3) < profile.min_gap:
                 add("gap_too_small", f"gap to next cue {gap:.2f}s < {profile.min_gap}s")
     return issues
 

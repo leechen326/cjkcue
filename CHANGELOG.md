@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Fix `align` gluing wrapped lines together without a space
+  ("next door" + "aesthetic" became "next dooraesthetic"). Latin
+  lines now join with a space; CJK lines still join without one.
+
 ## 0.2.0
 
 - Bilingual alignment: `cjkcue align primary.srt secondary.srt` merges

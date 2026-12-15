@@ -13,6 +13,24 @@ from __future__ import annotations
 from .models import Cue
 
 
+def _join_lines(lines: list[str]) -> str:
+    """Join wrapped lines back into one line without gluing words.
+
+    Latin-script lines need a space at the seam; CJK lines must not
+    gain one. Join with a space, then drop spaces flanked by CJK
+    characters on both sides.
+    """
+    text = " ".join(ln.strip() for ln in lines if ln.strip())
+    out = []
+    for i, ch in enumerate(text):
+        if ch == " " and 0 < i < len(text) - 1:
+            prev, nxt = text[i - 1], text[i + 1]
+            if ord(prev) > 0x2E7F and ord(nxt) > 0x2E7F:
+                continue
+        out.append(ch)
+    return "".join(out)
+
+
 def _overlap(a: Cue, b: Cue) -> float:
     return max(0.0, min(a.end, b.end) - max(a.start, b.start))
 
@@ -47,8 +65,8 @@ def align_cues(
     out: list[Cue] = []
     for i, pri in enumerate(primary):
         secs = sorted(assigned[i], key=lambda c: c.start)
-        sec_text = joiner.join(c.plain_text for c in secs if c.plain_text)
-        pri_text = pri.plain_text
+        sec_text = joiner.join(_join_lines(c.lines) for c in secs if c.lines)
+        pri_text = _join_lines(pri.lines)
         if sec_text and pri_text:
             lines = [sec_text, pri_text] if secondary_first else [pri_text, sec_text]
         elif sec_text:

@@ -12,7 +12,7 @@ from .models import PROFILES, Cue, Profile, Word, get_profile, text_width
 from .parse import load_srt, load_whisper, parse_srt, parse_whisper
 from .reflow import reflow, wrap_lines
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "AssStyle",

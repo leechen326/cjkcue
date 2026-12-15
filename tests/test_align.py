@@ -33,6 +33,16 @@ class AlignTests(unittest.TestCase):
         self.assertEqual(out[0].lines, ["甲"])
         self.assertEqual(out[1].lines, ["乙", "mostly second"])
 
+    def test_wrapped_lines_join_with_space_latin_not_cjk(self):
+        pri = [Cue(0, 3, "Like the college girl next door\naesthetic was popular.")]
+        sec = [Cue(0, 3, "就像邻家大学女孩的\n审美曾经很流行。")]
+        out = align_cues(pri, sec)
+        self.assertEqual(
+            out[0].lines,
+            ["Like the college girl next door aesthetic was popular.",
+             "就像邻家大学女孩的审美曾经很流行。"],
+        )
+
     def test_unmatched_secondary_dropped_primary_kept(self):
         pri = [cue(0, 2, "甲")]
         sec = [cue(10, 12, "orphan")]

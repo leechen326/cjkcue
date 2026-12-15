@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Documentation: README install section now points to PyPI
+  (`pip install cjkcue`); no code changes.
+
 ## 0.1.1
 
 - Accept bare-list Whisper JSON (list of segments or flat word list).

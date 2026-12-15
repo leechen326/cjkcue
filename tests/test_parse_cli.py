@@ -93,7 +93,7 @@ class TestCli(unittest.TestCase):
             with self.assertRaises(SystemExit) as ctx:
                 main(["--version"])
         self.assertEqual(ctx.exception.code, 0)
-        self.assertIn("0.1.1", out.getvalue())
+        self.assertIn("0.1.2", out.getvalue())
 
     def test_reflow_to_srt_file(self):
         src = self.dir / "in.json"

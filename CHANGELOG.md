@@ -1,9 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Bilingual alignment: `cjkcue align primary.srt secondary.srt` merges
+  two tracks into two-line bilingual cues (primary timing kept,
+  secondary text assigned by best time overlap). Library API:
+  `align_cues(primary, secondary, secondary_first=False)`.
+
 ## 0.1.2
 
-- Documentation: README install section now points to PyPI
-  (`pip install cjkcue`); no code changes.
+- Documentation only: README install instructions for the PyPI release.
 
 ## 0.1.1
 

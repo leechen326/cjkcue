@@ -5,13 +5,14 @@ Turns Whisper word timestamps into readable Chinese/Korean/Japanese
 readability issues. Pure standard library, zero dependencies.
 """
 
+from .align import align_cues
 from .check import Issue, check, format_report, issues_to_json
 from .export import AssStyle, to_ass, to_srt, to_vtt
 from .models import PROFILES, Cue, Profile, Word, get_profile, text_width
 from .parse import load_srt, load_whisper, parse_srt, parse_whisper
 from .reflow import reflow, wrap_lines
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 
 __all__ = [
     "AssStyle",
@@ -21,6 +22,7 @@ __all__ = [
     "Profile",
     "Word",
     "__version__",
+    "align_cues",
     "check",
     "format_report",
     "get_profile",

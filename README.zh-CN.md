@@ -61,6 +61,13 @@ cjkcue check out.srt --lang zh --json
 `reflow` 也接受已有 SRT/VTT 文件并重新断句。可用
 `--max-line-width`、`--max-cps` 调整上限。
 
+把两条字幕轨合成双语字幕（保留主轨时间，副轨文字按时间重叠配对）：
+
+```bash
+cjkcue align en.srt zh.srt -o bilingual.srt
+cjkcue align en.srt zh.srt --secondary-first   # 译文在上
+```
+
 ## 库 API
 
 ```python
@@ -96,7 +103,6 @@ JSON 里没有词级时间戳时，会按显示宽度把 segment 时间分摊到
 
 ## 路线图
 
-- 双语对齐：原语言轨 + 译文轨配成双语两行字幕 / ASS。
 - GitHub Action / pre-commit hook，在 CI 里把关字幕文件。
 - 更多输入格式（Whisper.cpp JSON 变体、TTML）。
 

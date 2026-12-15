@@ -65,6 +65,14 @@ cjkcue check out.srt --lang zh --json
 `reflow` also accepts an existing SRT/VTT file and re-segments it.
 Tune limits with `--max-line-width` and `--max-cps`.
 
+Merge two tracks into bilingual cues (primary timing is kept, the
+secondary text is assigned by time overlap):
+
+```bash
+cjkcue align en.srt zh.srt -o bilingual.srt
+cjkcue align en.srt zh.srt --secondary-first   # translation on top
+```
+
 ## Library API
 
 ```python
@@ -104,8 +112,6 @@ many lines, and gaps that are too small.
 
 ## Roadmap
 
-- Bilingual alignment: pair an original-language track with a
-  translation track into two-line bilingual cues / ASS.
 - GitHub Action / pre-commit hook to gate subtitle files in CI.
 - More input formats (Whisper.cpp JSON variants, TTML).
 
